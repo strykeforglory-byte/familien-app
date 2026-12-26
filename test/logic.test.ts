@@ -66,6 +66,7 @@ describe('fit', () => {
     expect(fit(seed('fischstaebchen'), kid1).status).toBe('likes')
     expect(fit(seed('lachs'), kid1).status).toBe('dislikes')
     expect(fit(seed('eierreis'), kid1)).toEqual({ status: 'partly', parts: ['Mais'] })
+    expect(fit(seed('steak'), person('x', 'child', ['Süßkartoffeln']))).toEqual({ status: 'partly', parts: ['Süßkartoffeln'] })
     expect(fit(seed('gulasch'), kid2).status).toBe('dislikes')
     expect(fit(seed('milchreis'), kid1).status).toBe('unknown')
   })

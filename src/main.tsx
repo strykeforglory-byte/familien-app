@@ -1,13 +1,18 @@
-import { StrictMode } from 'react'
+import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
+import '@fontsource-variable/figtree'
 import './index.css'
-import App from './App.tsx'
+import { Message } from './App'
 
-registerSW({ immediate: true })
+if (!import.meta.env.VITE_DEMO) registerSW({ immediate: true })
+
+const Root = import.meta.env.VITE_DEMO ? lazy(() => import('./demo/DemoApp')) : lazy(() => import('./cloud/CloudApp'))
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Suspense fallback={<Message title="Wird geladen …" />}>
+      <Root />
+    </Suspense>
   </StrictMode>,
 )

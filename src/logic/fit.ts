@@ -30,8 +30,19 @@ export function fit(recipe: Recipe, person: Person): Fit {
     [recipe.name, ...recipe.tags].some((t) => mentions(t, term)) || recipe.ingredients.some((i) => mentions(i.name, term, false))
   const avoided = person.avoids.some(inRecipe) && !person.except.some(inRecipe)
 
-  if (!avoided && [...person.likes, ...person.except].some((term) => mentions(recipe.name, term))) return { status: 'likes', parts: [] }
+  // What comes after "mit" is a side: liking rice does not mean liking "Ofenlachs mit Reis".
+  const main = recipe.name.split(' mit ')[0]
+  if (!avoided && [...person.likes, ...person.except].some((term) => mentions(main, term))) return { status: 'likes', parts: [] }
   const parts = person.likes.filter(inRecipe)
   if (parts.length) return { status: 'partly', parts }
   return { status: avoided ? 'dislikes' : 'unknown', parts: [] }
+}
+
+export function fitText({ status, parts }: Fit): string {
+  switch (status) {
+    case 'likes': return 'mag das'
+    case 'partly': return `isst davon ${parts.join(', ')}`
+    case 'dislikes': return 'isst das nicht'
+    case 'unknown': return 'noch unbekannt'
+  }
 }

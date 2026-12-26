@@ -24,3 +24,4 @@ dist-ssr
 *.sw?
 firestore-debug.log
 firebase-debug.log
+dist-demo
