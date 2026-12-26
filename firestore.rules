@@ -1,0 +1,52 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isMember(householdId) {
+      return signedIn()
+        && request.auth.uid in get(/databases/$(database)/documents/households/$(householdId)).data.members;
+    }
+
+    // Which household an account belongs to. Grants no access by itself.
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Invitations: whoever knows the random code can read it for a few days. No listing.
+    match /invites/{code} {
+      allow get: if signedIn() && resource.data.expiresAt > request.time;
+      allow create: if code.size() >= 12
+        && request.resource.data.keys().hasOnly(['householdId', 'expiresAt'])
+        && request.resource.data.expiresAt <= request.time + duration.value(8, 'd')
+        && isMember(request.resource.data.householdId);
+      allow delete: if isMember(resource.data.householdId);
+    }
+
+    match /households/{householdId} {
+      function joinsWithInvite() {
+        let invite = get(/databases/$(database)/documents/invites/$(request.resource.data.lastInvite)).data;
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'lastInvite'])
+          && !(request.auth.uid in resource.data.members)
+          && request.resource.data.members == resource.data.members.concat([request.auth.uid])
+          && request.resource.data.members.size() <= 6
+          && invite.householdId == householdId
+          && invite.expiresAt > request.time;
+      }
+
+      allow get: if signedIn() && request.auth.uid in resource.data.members;
+      allow create: if signedIn() && request.resource.data.members == [request.auth.uid];
+      allow update: if signedIn() && (
+        (request.auth.uid in resource.data.members && request.resource.data.members == resource.data.members)
+        || joinsWithInvite()
+      );
+
+      // Not {document=**}: that would also match the household itself and bypass the rules above.
+      match /{collection}/{docId} {
+        allow read, write: if isMember(householdId);
+      }
+    }
+  }
+}
