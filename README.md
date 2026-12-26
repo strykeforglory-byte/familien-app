@@ -18,6 +18,8 @@ Dieses Repository ist öffentlich. Echte Namen, Vorlieben und Pläne gehören nu
 - Firebase: Authentication (Google) und Firestore. `src/firebaseConfig.ts` enthält nur öffentliche Kennungen, den Zugriff regelt `firestore.rules`
 - `src/logic` enthält die reine Logik, `src/store` den Datenzugriff (Firestore oder nur im Speicher)
 
+Die Anmeldung leitet direkt zu Google und zurück zur App (`src/cloud/googleSignIn.ts`). Die Adresse der App muss dafür in der [Google Cloud Console](https://console.cloud.google.com/apis/credentials) beim OAuth-Client „Web client“ unter „Authorized redirect URIs“ stehen.
+
 Änderungen an `firestore.rules` müssen in der Firebase-Konsole unter Firestore › Rules veröffentlicht werden.
 
 ## Entwicklung

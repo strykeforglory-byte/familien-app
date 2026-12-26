@@ -5,7 +5,12 @@ import App, { Message } from '../App'
 import { SEED_RECIPES } from '../seed'
 import { firestoreStore } from '../store/firestoreStore'
 import { createHousehold, createInvite, joinHousehold } from '../store/household'
-import { cloud, signIn, type Cloud } from './firebase'
+import { cloud, type Cloud } from './firebase'
+import { finishGoogleSignIn, readGoogleResult, startGoogleSignIn } from './googleSignIn'
+
+// Read before anything else looks at the address.
+const googleResult = readGoogleResult()
+const failed = (reason: string) => `Die Anmeldung hat nicht geklappt (${reason}). Bitte versuche es noch einmal.`
 
 const INVITE_HASH = /^#\/einladung\/([A-Z0-9]+)/i
 
@@ -17,23 +22,23 @@ export default function CloudApp() {
 function SignedOutOrIn({ cloud }: { cloud: Cloud }) {
   const [user, setUser] = useState<User | null | undefined>(undefined)
   const [invite, setInvite] = useState(() => INVITE_HASH.exec(location.hash)?.[1] ?? '')
-  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(!!googleResult?.idToken)
+  const [error, setError] = useState(googleResult?.error && googleResult.error !== 'cancelled' ? failed(googleResult.error) : '')
   useEffect(() => onAuthStateChanged(cloud.auth, setUser), [cloud])
+  useEffect(() => {
+    if (!googleResult?.idToken) return
+    finishGoogleSignIn(cloud.auth, googleResult.idToken)
+      .catch((e) => setError(e.code === 'auth/network-request-failed' ? 'Keine Internetverbindung.' : failed(e.code)))
+      .finally(() => setBusy(false))
+  }, [cloud])
 
-  if (user === undefined) return <Message title="Wird geladen …" />
   if (user) return <Household key={user.uid} cloud={cloud} user={user} invite={invite} clearInvite={() => { setInvite(''); location.hash = '#/' }} />
+  if (user === undefined || busy) return <Message title="Wird geladen …" />
 
-  const start = () => {
-    setError('')
-    signIn(cloud).catch((e) => {
-      if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return
-      setError(e.code === 'auth/network-request-failed' ? 'Keine Internetverbindung.' : `Die Anmeldung hat nicht geklappt (${e.code}).`)
-    })
-  }
   return (
     <Message title="Was essen wir heute?">
       <p>{invite ? 'Du wurdest eingeladen. Melde dich an, um dem Haushalt beizutreten.' : 'Wochenplan, Rezepte und Einkaufsliste für die ganze Familie.'}</p>
-      <button className="accent" onClick={start}>Mit Google anmelden</button>
+      <button className="accent" onClick={() => startGoogleSignIn(location.hash)}>Mit Google anmelden</button>
       {error && <p role="alert">{error}</p>}
     </Message>
   )

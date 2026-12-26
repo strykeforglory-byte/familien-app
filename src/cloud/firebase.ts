@@ -1,5 +1,5 @@
 import { initializeApp, type FirebaseOptions } from 'firebase/app'
-import { connectAuthEmulator, getAuth, GoogleAuthProvider, signInWithCredential, signInWithPopup } from 'firebase/auth'
+import { browserLocalPersistence, connectAuthEmulator, indexedDBLocalPersistence, initializeAuth } from 'firebase/auth'
 import { connectFirestoreEmulator, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore'
 import { firebaseConfig } from '../firebaseConfig'
 
@@ -9,7 +9,7 @@ const config: FirebaseOptions | null = emulator ? { projectId: 'demo-familie', a
 
 function connect(options: FirebaseOptions) {
   const app = initializeApp(options)
-  const auth = getAuth(app)
+  const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] })
   // Keeps everything on the phone, so plan and shopping list work without reception.
   const db = initializeFirestore(app, {
     ignoreUndefinedProperties: true,
@@ -20,15 +20,6 @@ function connect(options: FirebaseOptions) {
     connectFirestoreEmulator(db, '127.0.0.1', 8080)
   }
   return { auth, db }
-}
-
-export function signIn({ auth }: Cloud) {
-  if (emulator) {
-    // The Google popup needs the internet; the auth emulator accepts any made-up account.
-    const sub = `test-${Date.now()}`
-    return signInWithCredential(auth, GoogleAuthProvider.credential(JSON.stringify({ sub, email: `${sub}@example.com`, email_verified: true })))
-  }
-  return signInWithPopup(auth, new GoogleAuthProvider())
 }
 
 export const cloud = config && connect(config)
