@@ -28,4 +28,13 @@ export const formatDay = (iso: string) => {
   return `${d.getDate()}.${d.getMonth() + 1}.`
 }
 
+export const MONTHS = ['Jänner', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
+
+export const longDay = (iso: string) => `${WEEKDAYS[weekday(iso)]}, ${fromIso(iso).getDate()}. ${MONTHS[fromIso(iso).getMonth()]}`
+
+export const addMonths = (iso: string, n: number) => {
+  const d = fromIso(iso)
+  return toIso(new Date(d.getFullYear(), d.getMonth() + n, 1))
+}
+
 export const weekLabel = (monday: string) => `${formatDay(monday)} bis ${formatDay(addDays(monday, 6))}`

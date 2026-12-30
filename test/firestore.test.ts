@@ -102,4 +102,31 @@ describe('sync between two people', () => {
     sb.remove('entries', 'e1')
     await seesA((d) => expect(d.entries).toEqual([]))
   })
+
+  it('shares events, tasks and packed things, and ticks of both add up', async () => {
+    const sa = firestoreStore(a.db, hid, fail)
+    const sb = firestoreStore(b.db, hid, fail)
+    const seesA = watch(sa)
+    const seesB = watch(sb)
+    const event = { id: 'ev1', title: 'Schule', persons: ['k'], date: today(), weekdays: [0, 1], pause: undefined, pack: [{ what: 'Jause' }], days: { [today()]: { fetch: '?', bring: undefined } } }
+    sa.save('events', event)
+    sa.save('tasks', { id: 't1', title: 'Anrufen', done: false, createdAt: 1 })
+    await seesB((d) => { expect(d.events[0]).toEqual({ id: 'ev1', title: 'Schule', persons: ['k'], date: today(), weekdays: [0, 1], pack: [{ what: 'Jause' }], days: { [today()]: { fetch: '?' } } }); expect(d.tasks[0].title).toBe('Anrufen') })
+    sa.setPacked(today(), 'ev1|Jause', true)
+    sb.setPacked(today(), 'ev1|Buch. A/B', true)
+    await seesA((d) => expect(d.packed[today()]).toEqual({ 'ev1|Jause': true, 'ev1|Buch. A/B': true }))
+    sb.setPacked(today(), 'ev1|Jause', false)
+    await seesA((d) => expect(d.packed[today()]).toEqual({ 'ev1|Buch. A/B': true }))
+    await denied(getDocs(collection(stranger.db, 'households', hid, 'events')))
+    await denied(getDocs(collection(stranger.db, 'households', hid, 'devices')))
+  })
+  it('knows whether the data is up to date', async () => {
+    let synced: boolean | undefined
+    stops.push(firestoreStore(b.db, hid, fail).subscribe((_, s) => (synced = s), fail))
+    await expect.poll(() => synced, { timeout: 8000 }).toBe(true)
+    await disableNetwork(b.db)
+    await expect.poll(() => synced, { timeout: 8000 }).toBe(false)
+    await enableNetwork(b.db)
+    await expect.poll(() => synced, { timeout: 8000 }).toBe(true)
+  })
 })

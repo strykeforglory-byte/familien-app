@@ -1,9 +1,10 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useState, type ChangeEvent, type CSSProperties, type FormEvent } from 'react'
 import { exportFile, importFile } from '../backup'
 import { ConfirmButton } from '../components/ConfirmButton'
 import { Icon } from '../components/Icon'
 import { Sheet } from '../components/Sheet'
 import { useApp } from '../context'
+import { colorOf, PALETTE } from '../logic/calendar'
 import { today, WEEKDAYS } from '../logic/dates'
 import { MEAL_LABEL, MEALS, type Meal, type Person } from '../types'
 
@@ -29,7 +30,7 @@ export default function Family() {
     const file = input.files?.[0]
     if (!file) return
     try {
-      notify(`Übernommen: ${importFile(await file.text(), store)}`)
+      notify(`Übernommen: ${importFile(await file.text(), store, data.persons)}`)
     } catch (err) {
       notify((err as Error).message)
     }
@@ -47,7 +48,7 @@ export default function Family() {
           {data.persons.map((p) => (
             <li key={p.id}>
               <button className="row" onClick={() => setEditing(p)}>
-                <strong>{p.name}</strong>
+                <strong className="with-dot" style={{ '--person': colorOf(p, data.persons) } as CSSProperties}>{p.name}</strong>
                 {p.likes.length > 0 && <small>Mag {p.likes.join(', ')}</small>}
                 {p.avoids.length > 0 && <small>Isst nicht: {p.avoids.join(', ')}{p.except.length > 0 && ` (außer ${p.except.join(', ')})`}</small>}
                 {!p.likes.length && !p.avoids.length && <small>Noch keine Vorlieben eingetragen</small>}
@@ -55,7 +56,7 @@ export default function Family() {
             </li>
           ))}
         </ul>
-        {!data.persons.length && <p className="hint">Lege alle an, die mitessen. Kinder brauchen kein eigenes Konto.</p>}
+        {!data.persons.length && <p className="hint">Lege alle an, die mitessen oder Termine haben. Kinder brauchen kein eigenes Konto.</p>}
 
         <h2>Wann plant ihr?</h2>
         {MEALS.map((meal) => (
@@ -97,7 +98,8 @@ function Staples({ value, onSave }: { value: string[]; onSave: (v: string[]) => 
 }
 
 function PersonSheet({ person, onClose }: { person?: Person; onClose: () => void }) {
-  const { store } = useApp()
+  const { store, data } = useApp()
+  const [color, setColor] = useState(person ? colorOf(person, data.persons) : PALETTE[data.persons.length % PALETTE.length])
   const [name, setName] = useState(person?.name ?? '')
   const [kind, setKind] = useState<Person['kind']>(person?.kind ?? 'adult')
   const [portion, setPortion] = useState(String(person?.portion ?? 1))
@@ -107,7 +109,7 @@ function PersonSheet({ person, onClose }: { person?: Person; onClose: () => void
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    store.save('persons', { id: person?.id ?? crypto.randomUUID(), name: name.trim(), kind, portion: Number(portion), likes: toList(likes), avoids: toList(avoids), except: toList(except) })
+    store.save('persons', { id: person?.id ?? crypto.randomUUID(), name: name.trim(), kind, color, portion: Number(portion), likes: toList(likes), avoids: toList(avoids), except: toList(except) })
     onClose()
   }
   const setKindAndPortion = (k: Person['kind']) => {
@@ -121,6 +123,9 @@ function PersonSheet({ person, onClose }: { person?: Person; onClose: () => void
         <div className="chips">
           <button type="button" className="chip" aria-pressed={kind === 'adult'} onClick={() => setKindAndPortion('adult')}>Erwachsen</button>
           <button type="button" className="chip" aria-pressed={kind === 'child'} onClick={() => setKindAndPortion('child')}>Kind</button>
+        </div>
+        <div className="swatches" role="group" aria-label="Farbe im Kalender">
+          {PALETTE.map((c, i) => <button key={c} type="button" style={{ background: c }} aria-pressed={c === color} aria-label={`Farbe ${i + 1}`} onClick={() => setColor(c)} />)}
         </div>
         <label>Portion
           <select value={portion} onChange={(e) => setPortion(e.target.value)}>

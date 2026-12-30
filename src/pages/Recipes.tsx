@@ -2,6 +2,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ConfirmButton } from '../components/ConfirmButton'
 import { FitList } from '../components/FitList'
+import { FoodSwitch } from '../components/FoodSwitch'
 import { Icon } from '../components/Icon'
 import { useApp } from '../context'
 import { fit, fitText } from '../logic/fit'
@@ -40,6 +41,7 @@ export function RecipeList() {
         <Link className="button accent" to="/rezepte/neu"><Icon name="plus" />Neues Rezept</Link>
       </header>
       <div className="page">
+        <FoodSwitch />
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name oder Zutat" aria-label="Rezepte durchsuchen" />
         <div className="chips scroll">
           {tags.map((t) => <button key={t} className="chip" aria-pressed={t === tag} onClick={() => setTag(t === tag ? '' : t)}>{t}</button>)}

@@ -5,15 +5,15 @@ import type { Store } from './types'
 export function memoryStore(initial: Data): Store {
   let data = initial
   const photos = new Map<string, string>()
-  const listeners = new Set<(d: Data) => void>()
+  const listeners = new Set<(d: Data, synced: boolean) => void>()
   const set = (change: Partial<Data>) => {
     data = { ...data, ...change }
-    listeners.forEach((l) => l(data))
+    listeners.forEach((l) => l(data, true))
   }
   return {
     subscribe(onData) {
       listeners.add(onData)
-      onData(data)
+      onData(data, true)
       return () => listeners.delete(onData)
     },
     save(name, ...items) {
@@ -32,6 +32,12 @@ export function memoryStore(initial: Data): Store {
       if (amounts) week[key] = amounts
       else delete week[key]
       set({ checks: { ...data.checks, [monday]: week } })
+    },
+    setPacked(date, key, packed) {
+      const day = { ...data.packed[date] }
+      if (packed) day[key] = true
+      else delete day[key]
+      set({ packed: { ...data.packed, [date]: day } })
     },
     getPhoto: async (id) => photos.get(id) ?? null,
     setPhoto(id, url) {

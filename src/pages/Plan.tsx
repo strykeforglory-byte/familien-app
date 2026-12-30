@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { EntrySheet, type EntryTarget } from '../components/EntrySheet'
+import { FoodSwitch } from '../components/FoodSwitch'
 import { Icon } from '../components/Icon'
 import { SuggestSheet } from '../components/SuggestSheet'
 import { WeekNav } from '../components/WeekNav'
@@ -22,6 +23,7 @@ export default function Plan() {
     <>
       <WeekNav title="Wochenplan" />
       <div className="page">
+        <FoodSwitch />
         {!data.persons.length && (
           <p className="hint">Lege zuerst fest, <Link to="/familie">wer zur Familie gehört</Link> und was jeder mag. Dann passen Vorschläge und Mengen.</p>
         )}

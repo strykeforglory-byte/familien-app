@@ -1,0 +1,9 @@
+{
+  "name": "familien-erinnerungen",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "vars": { "PROJECT": "familien-app-449b4", "FIRESTORE": "https://firestore.googleapis.com" },
+  "durable_objects": { "bindings": [{ "name": "HOUSEHOLDS", "class_name": "Household" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Household"] }]
+}
