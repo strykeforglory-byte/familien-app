@@ -25,3 +25,4 @@ dist-ssr
 firestore-debug.log
 firebase-debug.log
 dist-demo
+.wrangler

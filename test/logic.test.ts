@@ -21,7 +21,7 @@ const entry = (id: string, date: string, recipeId: string, eaters = ['a', 'b'], 
 
 const data = (over: Partial<Data> = {}): Data => ({
   household: { id: 'h', name: 'Test', members: [], slots: DEFAULT_SLOTS, staples: DEFAULT_STAPLES },
-  persons: family, recipes: SEED_RECIPES, entries: [], extras: [], checks: {}, ...over,
+  persons: family, recipes: SEED_RECIPES, entries: [], extras: [], checks: {}, events: [], tasks: [], devices: [], packed: {}, ...over,
 })
 function rng(seedValue: number) {
   let s = seedValue

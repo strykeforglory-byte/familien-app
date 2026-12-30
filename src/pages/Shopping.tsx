@@ -56,7 +56,7 @@ export default function Shopping() {
           <button className="primary" aria-label="Hinzufügen"><Icon name="plus" /></button>
         </form>
         {!items.length && !extras.length && (
-          <p className="hint">Für diese Woche ist noch nichts zu kaufen. Sobald im <Link to="/">Wochenplan</Link> Rezepte stehen, erscheinen hier die Zutaten.</p>
+          <p className="hint">Für diese Woche ist noch nichts zu kaufen. Sobald im <Link to="/essen">Wochenplan</Link> Rezepte stehen, erscheinen hier die Zutaten.</p>
         )}
         <ul className="shopping">
           {extras.filter((x) => !x.done).map(extraRow)}

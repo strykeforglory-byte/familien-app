@@ -1,10 +1,14 @@
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth'
-import { clearIndexedDbPersistence, doc, onSnapshot, terminate } from 'firebase/firestore'
+import { clearIndexedDbPersistence, deleteDoc, doc, onSnapshot, terminate } from 'firebase/firestore'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import App, { Message } from '../App'
 import { SEED_RECIPES } from '../seed'
 import { firestoreStore } from '../store/firestoreStore'
 import { createHousehold, createInvite, joinHousehold } from '../store/household'
+import { forgetDevice, ownDeviceId, unsubscribe } from '../push/device'
+import { ReminderSettings } from '../push/ReminderSettings'
+import { ReminderSync } from '../push/ReminderSync'
+import { REMINDER_SERVICE, reminderService } from '../push/service'
 import { cloud, type Cloud } from './firebase'
 import { finishGoogleSignIn, readGoogleResult, startGoogleSignIn } from './googleSignIn'
 
@@ -36,8 +40,8 @@ function SignedOutOrIn({ cloud }: { cloud: Cloud }) {
   if (user === undefined || busy) return <Message title="Wird geladen …" />
 
   return (
-    <Message title="Was essen wir heute?">
-      <p>{invite ? 'Du wurdest eingeladen. Melde dich an, um dem Haushalt beizutreten.' : 'Wochenplan, Rezepte und Einkaufsliste für die ganze Familie.'}</p>
+    <Message title="Was steht heute an?">
+      <p>{invite ? 'Du wurdest eingeladen. Melde dich an, um dem Haushalt beizutreten.' : 'Kalender, Aufgaben, Wochenplan und Einkaufsliste für die ganze Familie.'}</p>
       <button className="accent" onClick={() => startGoogleSignIn(location.hash)}>Mit Google anmelden</button>
       {error && <p role="alert">{error}</p>}
     </Message>
@@ -112,7 +116,15 @@ function Setup({ cloud, user, invite, hasHousehold, onDone }: { cloud: Cloud; us
 function Ready({ cloud, user, householdId }: { cloud: Cloud; user: User; householdId: string }) {
   const [writeError, setWriteError] = useState('')
   const store = useMemo(() => firestoreStore(cloud.db, householdId, (e) => setWriteError(e.message)), [cloud, householdId])
-  return <App store={store} writeError={writeError} account={<Account cloud={cloud} user={user} householdId={householdId} />} />
+  const service = useMemo(() => REMINDER_SERVICE && reminderService(REMINDER_SERVICE, householdId, () => user.getIdToken()) || null, [user, householdId])
+  return (
+    <App
+      store={store}
+      writeError={writeError}
+      background={service && <ReminderSync service={service} />}
+      account={<><ReminderSettings service={service} /><Account cloud={cloud} user={user} householdId={householdId} /></>}
+    />
+  )
 }
 
 function Account({ cloud, user, householdId }: { cloud: Cloud; user: User; householdId: string }) {
@@ -135,6 +147,12 @@ function Account({ cloud, user, householdId }: { cloud: Cloud; user: User; house
     }
   }
   const leave = async () => {
+    // This phone should not get reminders any more; without reception signing out still has to work.
+    if (ownDeviceId()) {
+      const removed = Promise.all([deleteDoc(doc(cloud.db, 'households', householdId, 'devices', ownDeviceId())), unsubscribe()])
+      await Promise.race([removed.catch(() => {}), new Promise((done) => setTimeout(done, 3000))])
+      forgetDevice()
+    }
     await signOut(cloud.auth)
     // Remove the local copy so the next person on this device sees nothing.
     await terminate(cloud.db)

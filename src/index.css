@@ -155,9 +155,68 @@ label.button { flex-direction: row; }
 .message .form { width: 100%; }
 .message input { color: #16241b; background: #fff; }
 
-.tabbar { position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--bg); border-top: 1px solid var(--line); padding: 0 max(0px, calc(50vw - 21rem)) env(safe-area-inset-bottom); }
-.tabbar a { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; padding: 0.6rem 0 0.5rem; text-decoration: none; color: var(--muted); font-size: 0.875rem; font-weight: 600; }
+.tabbar { position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--bg); border-top: 1px solid var(--line); padding: 0 max(0px, calc(50vw - 21rem)) env(safe-area-inset-bottom); }
+.tabbar a { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; padding: 0.6rem 0 0.5rem; text-decoration: none; color: var(--muted); font-size: 0.8125rem; font-weight: 600; }
 .tabbar a.active { color: var(--leaf-text); }
 .tabbar a.active .icon { stroke-width: 2.6; }
 .toast { position: fixed; inset: auto 1rem calc(5.5rem + env(safe-area-inset-bottom)); text-align: center; pointer-events: none; }
 .toast span { display: inline-block; background: var(--ink); color: var(--bg); padding: 0.7rem 1rem; border-radius: 0.75rem; }
+
+/* Calendar */
+.switch { display: flex; background: var(--raised); border-radius: 0.75rem; padding: 0.25rem; }
+.switch > * { flex: 1; min-height: 2.5rem; display: grid; place-items: center; text-decoration: none; color: var(--ink); font-weight: 600; border-radius: 0.55rem; }
+.switch > .active, .switch > [aria-pressed='true'] { background: var(--leaf); color: #fff; }
+.special { background: var(--raised); border-radius: 0.75rem; padding: 0.6rem 1rem; font-weight: 600; }
+.events li + li { border-top: 1px solid var(--line); }
+.event { width: 100%; justify-content: flex-start; align-items: stretch; gap: 0.8rem; padding: 0.6rem 0; text-align: left; font-weight: 400; border-radius: 0; line-height: 1.4; }
+.event-text { flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
+.event .time { font-size: 0.875rem; font-weight: 600; }
+.event.off { opacity: 0.6; }
+.event.off strong { text-decoration: line-through; }
+.stripes { display: flex; gap: 2px; flex: none; }
+.stripes i { width: 0.35rem; border-radius: 0.2rem; background: var(--muted); }
+.rides { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; margin-top: 0.2rem; }
+.rides mark, .day.now .rides mark { margin: 0; font-size: 0.875rem; background: #b3261e; color: #fff; }
+.day-title { padding: 0; min-height: 0; font-weight: inherit; font-size: inherit; }
+.day h2 { gap: 0.8rem; }
+.day h2 span { text-align: right; }
+.home section > header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 1rem; }
+.home .packing { background: var(--butter); color: #16241b; --muted: #5b4c14; --line: #d6ac2b; border-radius: 1rem; padding: 0.9rem 1rem 0.4rem; gap: 0.2rem; }
+.home .packing h2, .home > section:first-child h2 { margin-top: 0; }
+.home .packing.done { background: var(--raised); color: var(--ink); --muted: light-dark(#55665b, #a3b5a9); --line: light-dark(#d9e3d5, #2d4035); }
+.meals li { display: flex; gap: 0.5rem; padding: 0.3rem 0; }
+.meals span { width: 3.6rem; flex: none; }
+.with-action { display: flex; align-items: center; }
+.shopping .with-action > button { width: auto; flex: 1; }
+.shopping .with-action > .round, .shopping .with-action > .only-tick { flex: none; }
+.shopping .with-action > .round { width: 2.75rem; min-height: 2.75rem; justify-content: center; }
+.shopping .with-action > .only-tick { padding-right: 0.8rem; }
+.shopping .with-action > .task { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; line-height: 1.35; }
+.struck { text-decoration: line-through; font-weight: 400; }
+.late, .error { color: var(--tomato); font-weight: 600; }
+.note { white-space: pre-wrap; margin-top: 0.5rem; }
+.chip.person::before, .with-dot::before { content: ''; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--person); display: inline-block; flex: none; }
+.chip.person[aria-pressed='true']::before { box-shadow: 0 0 0 2px #fff; }
+.with-dot::before { margin-right: 0.5rem; }
+.weekdays.seven { grid-template-columns: repeat(7, 1fr); }
+.chips.small .chip { min-height: 2.25rem; padding: 0.2rem 0.7rem; }
+.pack-edit li { padding: 0.4rem 0; border-top: 1px solid var(--line); }
+.pack-edit li > div:first-child { display: flex; justify-content: space-between; align-items: center; }
+.swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0.4rem; }
+.swatches button { padding: 0; border-radius: 50%; min-height: 0; aspect-ratio: 1; }
+.swatches [aria-pressed='true'] { outline: 3px solid var(--ink); outline-offset: 2px; }
+.month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-inline: -0.6rem; }
+.month-head { text-align: center; font-size: 0.875rem; color: var(--muted); }
+.cell { position: relative; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 2px; padding: 0.2rem; min-height: 5rem; border-radius: 0.5rem; font-weight: 400; background: var(--raised); text-align: left; }
+.cell b { font-size: 0.875rem; line-height: 1.4; }
+.cell span { font-size: 0.6875rem; line-height: 1.35; border-left: 3px solid; padding-left: 3px; white-space: nowrap; overflow: hidden; }
+.cell em { font-size: 0.6875rem; font-style: normal; color: var(--muted); }
+.cell i { position: absolute; top: 0.45rem; right: 0.4rem; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #d6453a; }
+.cell.outside { opacity: 0.45; }
+.cell.break { background: light-dark(#dcebf7, #1c3040); }
+.cell.holiday { background: light-dark(#f7dede, #452424); }
+.cell.today { outline: 3px solid var(--butter); outline-offset: -1px; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.875rem; }
+.legend .cell { display: inline-block; width: 1.1rem; min-height: 1.1rem; padding: 0; border-radius: 0.3rem; }
+.legend .cell i { inset: 0.27rem; }
+.pair.times { width: 100%; }

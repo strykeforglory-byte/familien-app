@@ -10,6 +10,8 @@ export interface Person {
   portion: number
   likes: string[]
   avoids: string[]
+  /** Colour in the calendar (#rrggbb). Without one, a colour is picked by position. */
+  color?: string
   /** Exceptions to `avoids`, e.g. avoids "Fisch" except "Fischstäbchen". */
   except: string[]
 }
@@ -55,6 +57,70 @@ export interface Extra {
   createdAt: number
 }
 
+export interface PackItem {
+  what: string
+  /** Weekdays (0 = Monday) of a weekly event on which this is needed; none = every time. */
+  weekdays?: number[]
+}
+
+/** Changes to a repeating event on one day. */
+export interface DayChange {
+  off?: boolean
+  start?: string
+  end?: string
+  bring?: string
+  fetch?: string
+  /** Additional things for this day only. */
+  pack?: string[]
+}
+
+export interface CalendarEvent {
+  id: string
+  title: string
+  persons: string[]
+  /** The day, or the first day of a longer or weekly event (YYYY-MM-DD). */
+  date: string
+  /** Last day of a single event that takes several days. */
+  endDate?: string
+  /** HH:MM; without a start the event takes the whole day. */
+  start?: string
+  end?: string
+  /** Weekly on these days (0 = Monday); none = single event. */
+  weekdays?: number[]
+  /** Last possible day of a weekly event. */
+  until?: string
+  /** Weekly events can pause on public holidays, or on those and in the school holidays. */
+  pause?: 'holidays' | 'school'
+  place?: string
+  note?: string
+  /** Who takes the children there and picks them up: a person id, "?" = still open, empty = not needed. */
+  bring?: string
+  fetch?: string
+  pack: PackItem[]
+  days?: Record<string, DayChange>
+}
+
+export interface Task {
+  id: string
+  title: string
+  due?: string
+  person?: string
+  done: boolean
+  createdAt: number
+}
+
+/** A phone that receives reminders. The keys belong to its push subscription. */
+export interface Device {
+  id: string
+  label: string
+  endpoint: string
+  p256dh: string
+  auth: string
+  /** HH:MM; empty = off. */
+  evening: string
+  morning: string
+}
+
 export interface Household {
   id: string
   name: string
@@ -77,6 +143,11 @@ export interface Data {
   extras: Extra[]
   /** Keyed by the Monday of the week, then by ingredient key. */
   checks: Record<string, WeekChecks>
+  events: CalendarEvent[]
+  tasks: Task[]
+  devices: Device[]
+  /** Ticked things to pack: by day, then by event and thing. */
+  packed: Record<string, Record<string, true>>
 }
 
 export const DEFAULT_SLOTS: Household['slots'] = { lunch: [5, 6], dinner: [0, 1, 2, 3, 4, 5, 6] }
