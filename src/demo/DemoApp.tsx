@@ -25,7 +25,7 @@ const demoEvents = (): CalendarEvent[] => [
   { id: 'd4', title: 'Yoga', persons: ['demo-2'], date: addDays(today(), 2), start: '19:00', end: '20:30', pack: [] },
 ]
 const demoTasks = (): Task[] => [
-  { id: 't1', title: 'Geschenk für den Kindergeburtstag', due: addDays(today(), 1), person: 'demo-1', done: false, createdAt: 1 },
+  { id: 't1', title: 'Geschenk für den Kindergeburtstag', due: addDays(today(), 1), persons: ['demo-1', 'demo-2'], done: false, createdAt: 1 },
   { id: 't2', title: 'Skikurs anmelden', done: false, createdAt: 2 },
 ]
 
@@ -33,8 +33,8 @@ const demoTasks = (): Task[] => [
 export default function DemoApp() {
   const store = useMemo(() => {
     const s = memoryStore({
-      household: { id: 'demo', name: 'Unsere Familie', members: [], slots: DEFAULT_SLOTS, staples: DEFAULT_STAPLES },
-      persons: [], recipes: SEED_RECIPES, entries: [], extras: [], checks: {}, events: demoEvents(), tasks: demoTasks(), devices: [], packed: {},
+      household: { id: 'demo', name: 'Unsere Familie', members: [], slots: DEFAULT_SLOTS, staples: DEFAULT_STAPLES, foodShop: 's1' },
+      persons: [], recipes: SEED_RECIPES, entries: [], extras: [{ id: 'x1', text: 'Zahnpasta', done: false, createdAt: 1, shop: 's2' }, { id: 'x2', text: 'Klopapier', done: false, createdAt: 2, shop: 's1' }, { id: 'x3', text: 'Batterien', done: false, createdAt: 3 }], checks: {}, events: demoEvents(), tasks: demoTasks(), shops: [{ id: 's1', name: 'Hofer', createdAt: 1 }, { id: 's2', name: 'DM', createdAt: 2 }], shopItems: [], devices: [], packed: {},
     })
     importFile(EXAMPLE, s)
     return s

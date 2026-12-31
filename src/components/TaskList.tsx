@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useApp } from '../context'
-import { namesOf } from '../logic/calendar'
+import { namesOf, taskPersons } from '../logic/calendar'
 import { addDays, formatDay, weekday, WEEKDAYS } from '../logic/dates'
 import type { Task } from '../types'
 import { ConfirmButton } from './ConfirmButton'
@@ -28,8 +28,8 @@ export function TaskList({ tasks }: { tasks: Task[] }) {
             </button>
             <button className="task" onClick={() => setEditing(t)}>
               <strong className={t.done ? 'struck' : ''}>{t.title}</strong>
-              {!t.done && (t.due || t.person) && (
-                <small className={t.due && t.due < day ? 'late' : ''}>{[t.due && dueText(t.due, day), ...namesOf([t.person ?? ''], data.persons)].filter(Boolean).join(' · ')}</small>
+              {!t.done && (t.due || taskPersons(t).length > 0) && (
+                <small className={t.due && t.due < day ? 'late' : ''}>{[t.due && dueText(t.due, day), namesOf(taskPersons(t), data.persons).join(', ')].filter(Boolean).join(' · ')}</small>
               )}
             </button>
           </li>
@@ -44,10 +44,10 @@ export function TaskForm({ task, onClose }: { task?: Task; onClose: () => void }
   const { store } = useApp()
   const [title, setTitle] = useState(task?.title ?? '')
   const [due, setDue] = useState(task?.due ?? '')
-  const [person, setPerson] = useState(task?.person ?? '')
+  const [persons, setPersons] = useState(task ? taskPersons(task) : [])
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    store.save('tasks', { id: task?.id ?? crypto.randomUUID(), title: title.trim(), due: due || undefined, person: person || undefined, done: task?.done ?? false, createdAt: task?.createdAt ?? Date.now() })
+    store.save('tasks', { id: task?.id ?? crypto.randomUUID(), title: title.trim(), due: due || undefined, persons, done: task?.done ?? false, createdAt: task?.createdAt ?? Date.now() })
     onClose()
   }
   return (
@@ -55,8 +55,9 @@ export function TaskForm({ task, onClose }: { task?: Task; onClose: () => void }
       <form className="form" onSubmit={submit}>
         <label>Was ist zu tun?<input required value={title} onChange={(e) => setTitle(e.target.value)} /></label>
         <label>Bis wann? (optional)<input type="date" value={due} onChange={(e) => setDue(e.target.value)} /></label>
+        <h4>Wer macht es?</h4>
         <div className="chips" role="group" aria-label="Wer macht es?">
-          <PersonChips selected={[person]} onToggle={(id) => setPerson(id === person ? '' : id)} />
+          <PersonChips selected={persons} onToggle={(id) => setPersons(persons.includes(id) ? persons.filter((p) => p !== id) : [...persons, id])} />
         </div>
         <div className="actions end">
           {task && <ConfirmButton label="Löschen" question="Aufgabe löschen?" onConfirm={() => { store.remove('tasks', task.id); onClose() }} />}

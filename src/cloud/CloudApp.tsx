@@ -57,7 +57,8 @@ function Household({ cloud, user, invite, clearInvite }: HouseholdProps) {
   useEffect(() => onSnapshot(doc(cloud.db, 'users', user.uid), { includeMetadataChanges: true }, (s) => {
     if (s.exists()) setHouseholdId(s.data().householdId)
     // Offline the cache cannot tell "none" from "not loaded yet".
-    else if (!s.metadata.fromCache) setHouseholdId(null)
+    // Right after creating or joining, the server's answer may still be older than our own write.
+    else if (!s.metadata.fromCache) setHouseholdId((known) => known ?? null)
   }, (e) => setError(e.message)), [cloud, user])
 
   if (error) return <Message title="Daten konnten nicht geladen werden"><p>{error}</p></Message>

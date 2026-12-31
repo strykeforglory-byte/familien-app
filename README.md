@@ -14,6 +14,7 @@ Dieses Repository ist öffentlich. Echte Namen, Vorlieben, Termine und Pläne ge
 - Erinnerungen aufs Handy, am Vorabend und in der Früh
 - Wochenplan für Mittag- und Abendessen, pro Gericht mit Personen und Gästen
 - Wochenvorschlag nach den Vorlieben der Kinder, mit 1 bis 2 neuen Gerichten
+- Einkaufslisten pro Geschäft
 - Einkaufsliste aus dem Plan, gleiche Zutaten zusammengefasst, auch offline abhakbar
 - 32 Startrezepte, eigene Rezepte mit Foto und Link
 

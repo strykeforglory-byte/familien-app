@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { exportFile, importFile } from '../src/backup'
-import { changeDay, dayWithCancelled, extrasOf, occurrencesOn, OPEN, rideOf, sortTasks } from '../src/logic/calendar'
+import { changeDay, taskPersons, dayWithCancelled, extrasOf, occurrencesOn, OPEN, rideOf, sortTasks } from '../src/logic/calendar'
 import { addDays, addMonths } from '../src/logic/dates'
 import { easter, publicHoliday, schoolBreak } from '../src/logic/holidays'
 import { remindersFor } from '../src/logic/reminders'
@@ -15,7 +15,7 @@ const event = (over: Partial<CalendarEvent>): CalendarEvent => ({ id: 'e', title
 const school = event({ id: 's', title: 'Schule', weekdays: [0, 1, 2, 3, 4], start: '08:00', end: '13:00', pause: 'school', pack: [{ what: 'Jause' }, { what: 'Turnsachen', weekdays: [1] }] })
 const data = (over: Partial<Data> = {}): Data => ({
   household: { id: 'h', name: 'Test', members: [], slots: DEFAULT_SLOTS, staples: [] },
-  persons, recipes: [], entries: [], extras: [], checks: {}, events: [], tasks: [], devices: [], packed: {}, ...over,
+  persons, recipes: [], entries: [], extras: [], checks: {}, events: [], tasks: [], shops: [], shopItems: [], devices: [], packed: {}, ...over,
 })
 const range = (from: string, to: string) => { const all = []; for (let d = from; d <= to; d = addDays(d, 1)) all.push(d); return all }
 
@@ -141,11 +141,20 @@ describe('files', () => {
     expect(d.entries).toEqual([entry])
   })
   it('restores a backup with calendar and tasks', () => {
-    const before = data({ events: [school], tasks: [{ id: '1', title: 'A', done: false, createdAt: 5 }] })
+    const before = data({ events: [school], tasks: [{ id: '1', title: 'A', done: false, createdAt: 5, persons: ['a', 'm'] }], shops: [{ id: 'h', name: 'Markt', createdAt: 1 }], shopItems: [{ id: 'milch', shop: 'h' }] })
     const after = load(exportFile(before))
     expect(after.events).toEqual(before.events)
     expect(after.tasks).toEqual(before.tasks)
+    expect(after.shops).toEqual(before.shops)
+    expect(after.shopItems).toEqual(before.shopItems)
   })
+})
+
+it('keeps the person of older tasks', () => {
+  const old = { id: '1', title: 'A', person: 'a', done: false, createdAt: 1 }
+  expect(taskPersons(old)).toEqual(['a'])
+  expect(taskPersons({ ...old, persons: ['a', 'm'] })).toEqual(['a', 'm'])
+  expect(taskPersons({ ...old, persons: [] })).toEqual([])
 })
 
 it('sorts tasks by date, those without one last, and counts months', () => {

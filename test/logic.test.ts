@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { addDays, mondayOf, weekDays, weekday } from '../src/logic/dates'
 import { fit } from '../src/logic/fit'
 import { formatIngredient, ingredientKey, parseIngredient } from '../src/logic/ingredients'
-import { SOME, shoppingList } from '../src/logic/shopping'
+import { shopFinder, shopItemId, SOME, shoppingList } from '../src/logic/shopping'
 import { isNewDish, suggestWeek } from '../src/logic/suggest'
 import { SEED_RECIPES } from '../src/seed'
 import { DEFAULT_SLOTS, DEFAULT_STAPLES, type Data, type Entry, type Person, type Recipe } from '../src/types'
@@ -21,7 +21,7 @@ const entry = (id: string, date: string, recipeId: string, eaters = ['a', 'b'], 
 
 const data = (over: Partial<Data> = {}): Data => ({
   household: { id: 'h', name: 'Test', members: [], slots: DEFAULT_SLOTS, staples: DEFAULT_STAPLES },
-  persons: family, recipes: SEED_RECIPES, entries: [], extras: [], checks: {}, events: [], tasks: [], devices: [], packed: {}, ...over,
+  persons: family, recipes: SEED_RECIPES, entries: [], extras: [], checks: {}, events: [], tasks: [], shops: [], shopItems: [], devices: [], packed: {}, ...over,
 })
 function rng(seedValue: number) {
   let s = seedValue
@@ -145,5 +145,23 @@ describe('starter recipes', () => {
       expect(r.steps.split('\n').length).toBeGreaterThan(1)
       expect(r.ingredients.length).toBeGreaterThan(3)
     }
+  })
+})
+
+describe('shops', () => {
+  const shops = [{ id: 'a', name: 'A', createdAt: 1 }, { id: 'b', name: 'B', createdAt: 2 }]
+  const household = { ...data().household, foodShop: 'a' }
+  it('leaves everything without a shop until there are some', () => {
+    const find = shopFinder(data())
+    expect([find.ofExtra({}), find.ofIngredient('milch')]).toEqual(['', ''])
+  })
+  it('puts ingredients on the usual list unless one was chosen', () => {
+    const find = shopFinder({ shops, household, shopItems: [{ id: shopItemId('erdäpfel (fest)/2.'), shop: 'b' }, { id: 'salz', shop: '' }] })
+    expect([find.ofIngredient('milch'), find.ofIngredient('erdäpfel (fest)/2.'), find.ofIngredient('salz')]).toEqual(['a', 'b', ''])
+    expect(shopItemId('erdäpfel (fest)/2.')).not.toContain('/')
+  })
+  it('keeps things visible when their shop is removed', () => {
+    const find = shopFinder({ shops: [shops[0]], household, shopItems: [{ id: 'milch', shop: 'b' }] })
+    expect([find.ofExtra({ shop: 'b' }), find.ofIngredient('milch')]).toEqual(['', 'a'])
   })
 })

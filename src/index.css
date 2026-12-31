@@ -220,3 +220,5 @@ label.button { flex-direction: row; }
 .legend .cell { display: inline-block; width: 1.1rem; min-height: 1.1rem; padding: 0; border-radius: 0.3rem; }
 .legend .cell i { inset: 0.27rem; }
 .pair.times { width: 100%; }
+label.check { flex-direction: row; align-items: center; gap: 0.7rem; font-weight: 500; }
+label.check input { width: 1.4rem; height: 1.4rem; min-height: 0; flex: none; accent-color: #2f9e55; }
