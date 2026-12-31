@@ -1,22 +1,25 @@
+import { taskPersons } from './logic/calendar'
 import type { Store } from './store/types'
-import type { CalendarEvent, Data, Entry, Extra, Household, Person, Recipe, Task } from './types'
+import type { CalendarEvent, Data, Entry, Extra, Household, Person, Recipe, Shop, ShopItem, Task } from './types'
 
 /** Used for backups and for bringing in prepared data. Everything except `app` is optional. */
 export interface FamilyFile {
   app: 'familien-app'
   version: 1
-  household?: Partial<Pick<Household, 'name' | 'slots' | 'staples'>>
+  household?: Partial<Pick<Household, 'name' | 'slots' | 'staples' | 'foodShop'>>
   persons?: Person[]
   recipes?: Recipe[]
   entries?: Entry[]
   extras?: Extra[]
   events?: CalendarEvent[]
   tasks?: Task[]
+  shops?: Shop[]
+  shopItems?: ShopItem[]
 }
 
 export function exportFile(data: Data): FamilyFile {
-  const { name, slots, staples } = data.household
-  return { app: 'familien-app', version: 1, household: { name, slots, staples }, persons: data.persons, recipes: data.recipes, entries: data.entries, extras: data.extras, events: data.events, tasks: data.tasks }
+  const { name, slots, staples, foodShop } = data.household
+  return { app: 'familien-app', version: 1, household: { name, slots, staples, foodShop }, persons: data.persons, recipes: data.recipes, entries: data.entries, extras: data.extras, events: data.events, tasks: data.tasks, shops: data.shops, shopItems: data.shopItems }
 }
 
 /**
@@ -31,7 +34,7 @@ export function importFile(text: string, store: Store, known: Person[] = []): st
     throw new Error('Das ist keine Datei der Familien-App.')
   }
   if (file?.app !== 'familien-app' || file.version !== 1) throw new Error('Das ist keine Datei der Familien-App.')
-  const lists = [['persons', 'Personen'], ['recipes', 'Rezepte'], ['entries', 'Planeinträge'], ['extras', 'eigene Einträge'], ['events', 'Termine'], ['tasks', 'Aufgaben']] as const
+  const lists = [['persons', 'Personen'], ['recipes', 'Rezepte'], ['entries', 'Planeinträge'], ['extras', 'eigene Einträge'], ['events', 'Termine'], ['tasks', 'Aufgaben'], ['shops', 'Einkaufslisten'], ['shopItems', 'Zuordnungen zu Geschäften']] as const
   for (const [key] of lists) {
     const list: unknown = file[key]
     if (list !== undefined && !(Array.isArray(list) && list.every((x) => typeof x?.id === 'string' && x.id && !x.id.includes('/')))) throw new Error('Die Datei ist beschädigt.')
@@ -51,6 +54,8 @@ export function importFile(text: string, store: Store, known: Person[] = []): st
       ...(e.bring && { bring: idOf(e.bring) }), ...(e.fetch && { fetch: idOf(e.fetch) }),
     })))
   }
-  if (file.tasks?.length) store.save('tasks', ...file.tasks.map((t) => ({ ...t, done: t.done ?? false, createdAt: t.createdAt ?? Date.now(), ...(t.person && { person: idOf(t.person) }) })))
+  if (file.tasks?.length) store.save('tasks', ...file.tasks.map(({ person, ...t }) => ({ ...t, done: t.done ?? false, createdAt: t.createdAt ?? Date.now(), persons: taskPersons({ ...t, person }).map(idOf) })))
+  if (file.shops?.length) store.save('shops', ...file.shops)
+  if (file.shopItems?.length) store.save('shopItems', ...file.shopItems)
   return lists.filter(([k]) => file[k]?.length).map(([k, label]) => `${file[k]!.length} ${label}`).join(', ') || 'Einstellungen'
 }

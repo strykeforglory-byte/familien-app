@@ -55,6 +55,22 @@ export interface Extra {
   text: string
   done: boolean
   createdAt: number
+  /** The shop's list this is on; none or an unknown one = no particular shop. */
+  shop?: string
+}
+
+/** A shop with its own shopping list. */
+export interface Shop {
+  id: string
+  name: string
+  createdAt: number
+}
+
+/** Remembers for an ingredient of the weekly plan where it is bought. The id is made by `shopItemId`. */
+export interface ShopItem {
+  id: string
+  /** Empty = no particular shop. */
+  shop: string
 }
 
 export interface PackItem {
@@ -104,6 +120,8 @@ export interface Task {
   id: string
   title: string
   due?: string
+  persons?: string[]
+  /** Older tasks have at most one person. Read both with `taskPersons`. */
   person?: string
   done: boolean
   createdAt: number
@@ -129,6 +147,8 @@ export interface Household {
   slots: Record<Meal, number[]>
   /** Staples that are usually at home; listed separately when shopping. */
   staples: string[]
+  /** Ingredients of the weekly plan go on this shop's list unless a ShopItem says otherwise. */
+  foodShop?: string
 }
 
 /** Amounts per unit. Pieces use the unit "Stück". */
@@ -145,6 +165,8 @@ export interface Data {
   checks: Record<string, WeekChecks>
   events: CalendarEvent[]
   tasks: Task[]
+  shops: Shop[]
+  shopItems: ShopItem[]
   devices: Device[]
   /** Ticked things to pack: by day, then by event and thing. */
   packed: Record<string, Record<string, true>>

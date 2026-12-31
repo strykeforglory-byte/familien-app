@@ -87,6 +87,8 @@ export const clock = (time: string) => time.replace(/^0/, '')
 
 export const namesOf = (ids: string[], persons: Person[]) => persons.filter((p) => ids.includes(p.id)).map((p) => p.name)
 
+export const taskPersons = (t: Task) => t.persons ?? (t.person ? [t.person] : [])
+
 /** Overdue first, then by date, tasks without a date last. */
 export const sortTasks = (tasks: Task[]) =>
   [...tasks].sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || a.createdAt - b.createdAt)

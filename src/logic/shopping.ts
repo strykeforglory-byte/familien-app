@@ -1,4 +1,4 @@
-import type { Amounts, Entry, Person, Recipe, WeekChecks } from '../types'
+import type { Amounts, Data, Entry, Person, Recipe, WeekChecks } from '../types'
 import { ingredientKey, toBase } from './ingredients'
 
 export interface ShoppingItem {
@@ -65,4 +65,22 @@ export function shoppingList(entries: Entry[], recipes: Recipe[], persons: Perso
     items.push({ key, name, need, amounts: done ? ahead : open, done, more: !done && !!bought, staple: stapleKeys.has(key), dishes: [...dishes] })
   }
   return items.sort((a, b) => a.name.localeCompare(b.name, 'de'))
+}
+
+/** Ingredient keys may contain characters that ids must not. */
+export const shopItemId = (key: string) => encodeURIComponent(key)
+
+/** Tells which shop's list something is on; '' = no particular shop, also if the shop was removed. */
+export function shopFinder({ shops, shopItems, household }: Pick<Data, 'shops' | 'shopItems' | 'household'>) {
+  const known = new Set(shops.map((s) => s.id))
+  const chosen = new Map(shopItems.map((i) => [i.id, i.shop]))
+  const check = (id?: string) => (id && known.has(id) ? id : '')
+  return {
+    ofExtra: (x: { shop?: string }) => check(x.shop),
+    ofIngredient: (key: string) => {
+      const own = chosen.get(shopItemId(key))
+      // Things from a removed shop go back to where ingredients normally are.
+      return own === '' || (own && known.has(own)) ? own : check(household.foodShop)
+    },
+  }
 }

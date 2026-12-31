@@ -19,9 +19,9 @@ export function firestoreStore(db: Firestore, householdId: string, onWriteError:
   return {
     subscribe(onData, onError) {
       // The calendar must not keep the plan or shopping list waiting, e.g. on the first start without reception.
-      const parts: Partial<Data> = { events: [], tasks: [], devices: [], packed: {} }
+      const parts: Partial<Data> = { events: [], tasks: [], shops: [], shopItems: [], devices: [], packed: {} }
       const need: (keyof Data)[] = ['household', 'persons', 'recipes', 'entries', 'extras', 'checks']
-      const stale = new Set<string>([...need, 'events', 'tasks', 'devices', 'packed'])
+      const stale = new Set<string>([...need, 'events', 'tasks', 'shops', 'shopItems', 'devices', 'packed'])
       const set = (change: Partial<Data>, meta: SnapshotMetadata) => {
         Object.assign(parts, change)
         for (const k of Object.keys(change)) {
@@ -45,6 +45,8 @@ export function firestoreStore(db: Firestore, householdId: string, onWriteError:
         }, onError),
         list('events'),
         list('tasks'),
+        list('shops'),
+        list('shopItems'),
         list('devices'),
         onSnapshot(query(col('packed'), where('date', '>=', addDays(today(), -PACKED_DAYS))), live, (s) => {
           set({ packed: Object.fromEntries(s.docs.map((d) => [d.id, d.data().items ?? {}])) }, s.metadata)
